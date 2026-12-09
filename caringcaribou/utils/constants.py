@@ -7,3 +7,7 @@ BYTE_MIN = 0x00
 BYTE_MAX = 0xFF
 
 MAX_MESSAGE_LENGTH = 0x8
+MAX_MESSAGE_LENGTH_FD = 0x40
+
+# Valid CAN FD data lengths (DLC values 0-15)
+CAN_FD_DATA_LENGTHS = (0, 1, 2, 3, 4, 5, 6, 7, 8, 12, 16, 20, 24, 32, 48, 64)

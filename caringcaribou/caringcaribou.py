@@ -94,6 +94,11 @@ def parse_arguments():
                                      epilog=available_modules())
     parser.add_argument("-i", dest="interface", default=None,
                         help="force interface, e.g. 'can1' or 'vcan0'")
+    parser.add_argument("-fd", dest="can_fd", action="store_true",
+                        help="use CAN FD: open the interface in CAN FD mode and send all frames "
+                             "as CAN FD frames (allows up to 64 data bytes)")
+    parser.add_argument("-brs", dest="bitrate_switch", action="store_true",
+                        help="set the bit rate switch (BRS) flag on CAN FD frames (implies -fd)")
     parser.add_argument("module",
                         help="Name of the module to run")
     parser.add_argument("module_args", metavar="...", nargs=argparse.REMAINDER,
@@ -129,6 +134,10 @@ def main():
     # Save interface to can_actions, for use in modules
     if args.interface:
         can_actions.DEFAULT_INTERFACE = args.interface
+    # Save CAN FD settings to can_actions, for use in modules
+    if args.can_fd or args.bitrate_switch:
+        can_actions.CAN_FD_ENABLED = True
+        can_actions.CAN_FD_BITRATE_SWITCH = args.bitrate_switch
     try:
         # Load module
         cc_mod = load_module(args.module)

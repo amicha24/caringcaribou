@@ -1,4 +1,4 @@
-from caringcaribou.utils.can_actions import CanActions
+from caringcaribou.utils.can_actions import CanActions, max_message_length
 from caringcaribou.utils.common import list_to_hex_str, parse_int_dec_or_hex, str_to_int_list
 import caringcaribou.utils.constants as constants
 from time import sleep
@@ -57,7 +57,7 @@ def parse_messages(msgs, delay, pad):
                     constants.ARBITRATION_ID_MAX_EXTENDED))
             # Check data length
             byte_list = msg_parts[1].split(".")
-            if not 0 < len(byte_list) <= constants.MAX_MESSAGE_LENGTH:
+            if not 0 < len(byte_list) <= max_message_length():
                 raise ValueError("Invalid data length: {0}".format(len(byte_list)))
             # Validate data bytes
             msg_data = []
@@ -245,7 +245,7 @@ def parse_args(args):
     cmd_msgs.add_argument("msg", nargs="+",
                           help="message on format ARB_ID#DATA where ARB_ID is interpreted "
                                "as hex if it starts with 0x and decimal otherwise. DATA "
-                               "consists of 1-8 bytes written in hex and separated by dots.")
+                               "consists of 1-8 bytes (1-64 with the global -fd flag) written in hex and separated by dots.")
     cmd_msgs.add_argument("--delay", "-d", metavar="D", type=float, default=0,
                           help="delay between messages in seconds")
     cmd_msgs.add_argument("--loop", "-l", action="store_true", help="loop message sequence (re-send over and over)")

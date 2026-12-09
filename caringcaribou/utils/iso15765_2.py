@@ -1,4 +1,4 @@
-from caringcaribou.utils.can_actions import DEFAULT_INTERFACE
+from caringcaribou.utils import can_actions
 from caringcaribou.utils.constants import ARBITRATION_ID_MAX_EXTENDED, ARBITRATION_ID_MAX
 import can
 import datetime
@@ -38,7 +38,7 @@ class IsoTp:
         # Setting default bus to None rather than the actual bus prevents a CanError when
         # called with a virtual CAN bus, while the OS is lacking a working CAN interface
         if bus is None:
-            self.bus = can.Bus(DEFAULT_INTERFACE)
+            self.bus = can_actions.create_bus()
         else:
             self.bus = bus
         self.arb_id_request = arb_id_request
@@ -100,7 +100,8 @@ class IsoTp:
         :return: None
         """
         is_extended = force_extended or arbitration_id > ARBITRATION_ID_MAX
-        msg = can.Message(arbitration_id=arbitration_id, data=data, is_extended_id=is_extended)
+        # ISO-TP frames are at most 8 bytes long, so no CAN FD padding is needed here
+        msg = can_actions.create_message(arbitration_id, data, is_extended=is_extended)
         self.bus.send(msg)
 
     def decode_sf(self, frame):

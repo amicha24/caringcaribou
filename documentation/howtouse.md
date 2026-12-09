@@ -7,7 +7,7 @@ This will list all available modules at the bottom of the output:
 
 ```
 $ caringcaribou -h
-usage: caringcaribou [-h] [-i INTERFACE] module ...
+usage: caringcaribou [-h] [-i INTERFACE] [-fd] [-brs] module ...
 
 -------------------
 CARING CARIBOU v0.x
@@ -28,6 +28,10 @@ positional arguments:
 optional arguments:
   -h, --help    show this help message and exit
   -i INTERFACE  force interface, e.g. 'can1' or 'vcan0'
+  -fd           use CAN FD: open the interface in CAN FD mode and send all
+                frames as CAN FD frames (allows up to 64 data bytes)
+  -brs          set the bit rate switch (BRS) flag on CAN FD frames (implies
+                -fd)
 
 available modules:
   dcm, doip, dump, fuzzer, listener, module_template, send, test, uds, uds_fuzz, xcp
@@ -96,6 +100,21 @@ In order to use a non-default CAN interface for any module, you can always provi
 For instance, in oder to send the message `c0 ff ee` with arbitration ID `0xf00` on virtual CAN bus `vcan0`, you would run
 
     $ caringcaribou -i vcan0 send message 0xf00#c0.ff.ee
+
+### CAN FD
+On a CAN FD bus, provide the `-fd` flag before the module name. This opens the interface in CAN FD mode and sends every frame as a CAN FD frame, which is required on buses where ECUs only accept CAN FD. Add `-brs` (which implies `-fd`) to also set the bit rate switch flag, so that the data phase is sent at the data bit rate configured for the interface.
+
+With `-fd`, the `send` module accepts up to 64 data bytes per message. CAN FD only allows certain data lengths above 8 bytes (12, 16, 20, 24, 32, 48 and 64), so longer data is padded with `0x00` up to the next valid length.
+
+For instance, to send a 12 byte CAN FD message with bit rate switching on `can0`, you would run
+
+    $ caringcaribou -i can0 -brs send message 0x123#00.11.22.33.44.55.66.77.88.99.aa.bb
+
+The bit rates themselves are set when the interface is brought up, e.g. for SocketCAN:
+
+    $ sudo ip link set can0 up type can bitrate 500000 dbitrate 2000000 fd on
+
+Note that diagnostic modules such as `uds` still use classic ISO-TP framing (at most 8 bytes per frame), sent inside CAN FD frames.
 
 ### Virtual CAN bus
 In order to communicate over CAN without access to a physical CAN bus, it is possible to use a virtual CAN bus instead. Doing this in Linux is generally as easy as running the following commands:
